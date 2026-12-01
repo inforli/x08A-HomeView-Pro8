@@ -8,7 +8,9 @@
   window.HVJson = function(url, signal){
     var e = seen[url], h = {};
     if (e) h['If-None-Match'] = e.etag;
-    return fetch(url, {cache:'no-store', headers:h, signal:signal}).then(function(r){
+    // Chromium 66 defaults fetch credentials to omit, even for our local API.
+    // Keep this explicit so authenticated status polling also works there.
+    return fetch(url, {cache:'no-store', credentials:'same-origin', headers:h, signal:signal}).then(function(r){
       if (r.status === 304 && e) return JSON.parse(e.text);
       var tag = r.headers.get('ETag');
       return r.text().then(function(t){

@@ -71,3 +71,9 @@ python tools/fetch_sources.py --materialize /tmp/homeview-native-source
 - 图标和场景：源码树提供可再分发的默认素材，SVG 与各资源许可见 `ASSETS.json`。构建器支持 `--appearance-archive /path/outside/repository/appearance.zip`，仅覆盖 `frame/` 与 `android-launcher/res/` 下的图片、字体和 SVG；代码从当前源码构建，资源权利需单独确认。此可选归档不存入 Git，默认源码构建使用仓库素材。
 - 闹钟：`python tools/generate_alarm.py`，需要 NumPy；音效由正弦波合成，无外部录音采样。
 - 默认壁纸：仅 `WALLPAPER.json` 指定的一张图片。用户导入的图片、截图和配置不会进入构建过程。
+
+## 提交修复与官方签名
+
+请提交源码补丁或 Pull Request；官方发布者审核、构建后用原签名发布更新 APK。不分发签名私钥，也不要把私钥放进 GitHub 或 AI 配置。用户可直接覆盖升级并保留数据，无需获得维护者私钥。
+
+自行签名的构建不能直接覆盖官方版。不要为测试卸载、清数据或修改安装器校验绕过签名冲突。

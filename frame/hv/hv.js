@@ -16,7 +16,7 @@
    Voice/remote commands: a command newer than the one this frame last acted on, and under 30 s
    old, navigates to its screen once. The last seen seq is kept in localStorage per frame. */
 (function(){
-  if(typeof window.HVJson!=='function')window.HVJson=function(url){return fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});};
+  if(typeof window.HVJson!=='function')window.HVJson=function(url){return fetch(url,{cache:'no-store',credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});};
   var chromium=/(?:Chrome|Chromium)\/(\d+)/.exec(navigator.userAgent);
   if(/Pro8HomeView\//.test(navigator.userAgent))document.documentElement.classList.add('pro8-device');
   if(chromium&&Number(chromium[1])<84)document.documentElement.classList.add('legacy-webview');
@@ -147,7 +147,7 @@
   HV.calendarEvents=function(feed){(feed||[]).forEach(function(e){if(e.homeview_calendar&&e.cal)CALS[e.cal]={name:e.calendar_name||'日历',color:e.calendar_color||'#168bff'};});var out=(feed||[]).filter(function(e){return String(e.uid||'').indexOf('hv-local-')!==0;});var locals=[];try{locals=JSON.parse(localStorage.getItem('hv-app:calendar-events:v1')||'[]');}catch(ignore){}if(!Array.isArray(locals))return out;locals.forEach(function(e){if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date)||!/^\d{2}:\d{2}$/.test(e.time))return;var d=e.date.split('-'),t=e.time.split(':'),wanted=Date.UTC(+d[0],+d[1]-1,+d[2],+t[0],+t[1]),candidate=wanted;for(var i=0;i<3;i++){var local=HV.local(new Date(candidate));candidate+=wanted-Date.UTC(local.y,local.mo-1,local.d,local.h,local.mi);}out.push({uid:'hv-local-'+e.id,title:e.title,start:new Date(candidate).toISOString(),end:new Date(candidate+(+e.duration||30)*60000).toISOString(),cal:'local',all_day:false});});return out;};
   HV.on=function(fn){subs.push(fn);try{fn(HV.state);}catch(e){}};
   HV.post=function(path,obj){
-    return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj||{}),cache:'no-store'})
+    return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj||{}),cache:'no-store',credentials:'same-origin'})
       .then(function(r){return r.json().catch(function(){return {ok:false,error:'HTTP '+r.status};});})
       .then(function(d){if(d&&d.ok===false)throw new Error(d.error||'That did not work');return d;});
   };
